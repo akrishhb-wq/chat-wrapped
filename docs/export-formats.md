@@ -18,4 +18,8 @@ What the parser needs to handle. "Check" means it still needs comparing with a r
 | Deleted messages              | Exact wording and full stop on each phone          | Check  |
 | View-once media, polls, calls | Wording on each phone                              | Check  |
 
+The iPhone parser already accepts the iPhone forms of every row marked "Check", except the exact wording of view-once media and polls. Those rows stay on "Check" because the wording is an assumption until it is compared with a real export.
+
+On iPhone, text written by WhatsApp itself starts with the hidden U+200E mark. The parser relies on that, so a person typing "image omitted" still counts as a normal message.
+
 The sample files cover iPhone 12-hour, Android 24-hour and Android US. Run `npm run samples` to rebuild them.
