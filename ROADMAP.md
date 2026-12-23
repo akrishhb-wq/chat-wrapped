@@ -4,7 +4,7 @@ Target release: 30 December 2026.
 
 - [x] Project setup, CI and fake sample chats
 - [x] iPhone parser
-- [ ] Android parser, multi-line messages and zip files
+- [x] Android parser, multi-line messages and zip files
 - [ ] Stats for all 8 cards, in a Web Worker
 - [ ] Card designs and story viewer
 - [ ] PNG export, sharing and the upload flow
