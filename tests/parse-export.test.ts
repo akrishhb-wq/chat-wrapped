@@ -1,0 +1,49 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { parseText } from '../src/parser/parse-export.ts'
+
+const fixture = (name: string) =>
+  readFileSync(new URL(`../src/fixtures/${name}`, import.meta.url), 'utf8')
+
+const IOS_LINE = '[21/12/2026, 19:30:15] Maya: hi'
+const ANDROID_LINE = '21/12/2026, 19:30 - Maya: hi'
+
+describe('parseText', () => {
+  it.each([
+    ['sample-ios.txt', 'ios', 'DMY'],
+    ['sample-android.txt', 'android', 'DMY'],
+    ['sample-android-us.txt', 'android', 'MDY'],
+  ])('works out the format of %s', (name, format, dateOrder) => {
+    expect(parseText(fixture(name))).toMatchObject({ format, dateOrder, warnings: [] })
+  })
+
+  it('is not fooled by a message pasted from the other phone', () => {
+    const ios = parseText(`${IOS_LINE}\n${ANDROID_LINE}\n${IOS_LINE}`)
+    expect(ios.format).toBe('ios')
+    expect(ios.messages.map((message) => message.text)).toEqual([`hi\n${ANDROID_LINE}`, 'hi'])
+    expect(parseText(`${ANDROID_LINE}\n${IOS_LINE}\n${ANDROID_LINE}`).format).toBe('android')
+  })
+
+  it('looks past a long run of unreadable lines', () => {
+    const chat = parseText(`${'junk\n'.repeat(80)}${ANDROID_LINE}`)
+    expect(chat.format).toBe('android')
+    expect(chat.messages).toHaveLength(1)
+    expect(chat.warnings).toEqual(['Skipped 80 lines we could not read.'])
+  })
+
+  it.each(['', '\n\n', 'not a chat'])('does not throw on %j', (input) => {
+    const chat = parseText(input)
+    expect(chat.messages).toEqual([])
+    expect(chat.warnings[0]).toBe('No messages found.')
+  })
+
+  it('parses 200,000 Android messages in under 3 seconds', () => {
+    const sample = fixture('sample-android.txt')
+    const big = sample.repeat(Math.ceil(200_000 / parseText(sample).messages.length))
+    const start = performance.now()
+    const chat = parseText(big)
+    const elapsed = performance.now() - start
+    expect(chat.messages.length).toBeGreaterThanOrEqual(200_000)
+    expect(elapsed).toBeLessThan(3000)
+  })
+})
