@@ -2,7 +2,7 @@
 
 Story cards for your WhatsApp group chat, made entirely in your browser.
 
-> Early build. The parser reads the iPhone and Android sample chats, as text or zip files. You cannot open a chat in the page yet. See the [roadmap](ROADMAP.md).
+> Early build. The parser reads the iPhone and Android sample chats, as text or zip files, and the [stats for all 8 cards](docs/stats.md) work. You cannot open a chat in the page yet. See the [roadmap](ROADMAP.md).
 
 ## Privacy
 
