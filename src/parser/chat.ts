@@ -11,6 +11,8 @@ import type { Message, ParsedChat } from './types.ts'
 export interface ParseOptions {
   /** Used only when the dates could be read two ways. Defaults to the browser's locale. */
   locale?: string
+  /** Called now and then with how much is done, from 0 to 1. */
+  onProgress?: (done: number) => void
 }
 
 /** The parts of a message that depend on how each phone writes its exports. */
@@ -40,6 +42,9 @@ export const LEADING_MARKS = '[\\u200e\\u200f\\u202a-\\u202e\\ufeff]*'
 export const STAMP =
   '(\\d{1,4})[./-](\\d{1,2})[./-](\\d{1,4}),?\\s(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?(?:\\s?([ap])\\.?\\s?m\\.?)?'
 
+/** How many lines or messages to read between progress updates. */
+const PROGRESS_STEP = 10_000
+
 // Direction marks and byte order marks. The zero-width joiner stays, because emojis need it.
 const INVISIBLE = /[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g
 
@@ -61,11 +66,17 @@ function readHeader(line: string, header: RegExp): RawEntry | null {
 }
 
 /** Splits the file into messages. Lines without a header belong to the message above. */
-function readEntries(input: string, header: RegExp): { entries: RawEntry[]; skipped: number } {
+function readEntries(
+  input: string,
+  header: RegExp,
+  onProgress: (done: number) => void,
+): { entries: RawEntry[]; skipped: number } {
   const entries: RawEntry[] = []
   let current: RawEntry | undefined
   let skipped = 0
-  for (const line of input.split(/\r?\n/)) {
+  const lines = input.split(/\r?\n/)
+  for (const [index, line] of lines.entries()) {
+    if (index % PROGRESS_STEP === 0) onProgress(index / lines.length)
     const entry = readHeader(line, header)
     if (entry) {
       current = entry
@@ -97,7 +108,11 @@ export function parseChat(
   options: ParseOptions = {},
 ): ParsedChat {
   const warnings: string[] = []
-  const { entries, skipped: unreadable } = readEntries(input, format.header)
+  // Finding the messages is about half the work, and reading them is the other half.
+  const report = options.onProgress ?? (() => {})
+  const { entries, skipped: unreadable } = readEntries(input, format.header, (done) =>
+    report(done / 2),
+  )
   let skipped = unreadable
 
   const detected = detectDateOrder(entries.map((entry) => entry.date))
@@ -105,7 +120,8 @@ export function parseChat(
 
   const messages: Message[] = []
   const participants = new Set<string>()
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
+    if (index % PROGRESS_STEP === 0) report(0.5 + index / entries.length / 2)
     const day = toUtcDay(entry.date, dateOrder)
     if (day === null) {
       skipped++
@@ -115,6 +131,8 @@ export function parseChat(
     if (content.author !== null) participants.add(content.author)
     messages.push({ id: messages.length, timestamp: new Date(day + entry.time), ...content })
   }
+
+  report(1)
 
   if (entries.length === 0) {
     warnings.push('No messages found.')
