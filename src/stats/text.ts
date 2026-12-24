@@ -1,0 +1,47 @@
+import { STOP_WORDS } from './stop-words.ts'
+
+const URL = /\b(?:https?:\/\/|www\.)\S+/gi
+
+// Letters and numbers, joined by apostrophes and hyphens ("don't", "end-to-end")
+// or by the punctuation inside a number ("8:30", "1,000").
+const WORD =
+  /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:(?:['’-]|(?<=\d)[:.,](?=\d))[\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu
+
+const MIN_WORD_LENGTH = 3
+
+export const stripUrls = (text: string) => text.replace(URL, ' ')
+
+export function splitWords(text: string): string[] {
+  return text.match(WORD) ?? []
+}
+
+/** The form a word is counted under, or null if it is too common or short to be interesting. */
+export function toTopWord(word: string): string | null {
+  const plain = word.toLowerCase().replaceAll('’', "'")
+  if (STOP_WORDS.has(plain)) return null
+  // "Maya's" counts with "maya".
+  const base = plain.replace(/'s$/, '')
+  if (base.length < MIN_WORD_LENGTH || STOP_WORDS.has(base) || !/\p{L}/u.test(base)) return null
+  return base
+}
+
+const MAYBE_EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u
+const EMOJI = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[\d#*]\ufe0f?\u20e3)/u
+// Unicode counts these as emoji, but people type them as plain symbols.
+const PLAIN_SYMBOL = /^[©®™]$/
+// A lone character that is drawn as text unless U+FE0F follows it, such as ❤.
+const NEEDS_EMOJI_STYLE = /^(?!\p{Emoji_Presentation})\p{Extended_Pictographic}$/u
+
+const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' })
+
+/** Every emoji in the text. Flags, families and skin tones each count as one. */
+export function findEmojis(text: string): string[] {
+  // Splitting into graphemes is slow, and most messages have no emoji.
+  if (!MAYBE_EMOJI.test(text)) return []
+  const found: string[] = []
+  for (const { segment } of graphemes.segment(text)) {
+    if (!EMOJI.test(segment) || PLAIN_SYMBOL.test(segment)) continue
+    found.push(NEEDS_EMOJI_STYLE.test(segment) ? `${segment}\ufe0f` : segment)
+  }
+  return found
+}
