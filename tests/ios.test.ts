@@ -146,6 +146,13 @@ describe('parseIos messages', () => {
     })
   })
 
+  it.each([
+    ['after', `the view ${LRM}image omitted ${LRM}<This message was edited>`],
+    ['before', `the view ${LRM}<This message was edited> ${LRM}image omitted`],
+  ])('keeps an edited caption with the label %s the placeholder', (_place, content) => {
+    expect(say(content)).toMatchObject({ kind: 'media', text: 'the view', mediaType: 'image' })
+  })
+
   it('finds deleted messages', () => {
     expect(say(`${LRM}This message was deleted.`)).toMatchObject({ kind: 'deleted', text: '' })
     expect(say(`${LRM}You deleted this message.`).kind).toBe('deleted')

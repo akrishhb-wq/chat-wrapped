@@ -34,7 +34,7 @@ function classify(body: string): Content {
     return { author: null, kind: 'system', text: clean(body) }
   }
 
-  const text = clean(content)
+  const text = clean(content).replace(EDITED, '')
   if (DELETED.test(text)) return { author, kind: 'deleted', text: '' }
 
   // The caption, if there is one, is on the lines below the placeholder.
@@ -49,7 +49,7 @@ function classify(body: string): Content {
     const caption = text.slice(attached[0].length).trim()
     return { author, kind: 'media', text: caption, mediaType: attachmentType(attached[1] ?? '') }
   }
-  return { author, kind: 'text', text: text.replace(EDITED, '') }
+  return { author, kind: 'text', text }
 }
 
 export const androidFormat: ExportFormat = {

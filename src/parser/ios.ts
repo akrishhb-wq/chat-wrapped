@@ -51,7 +51,8 @@ const OMITTED_TYPES: Record<string, MediaType> = {
 }
 
 function classify(body: string): Content {
-  const { author, content } = splitAuthor(body)
+  const { author, content: labelled } = splitAuthor(body)
+  const content = labelled.replace(EDITED, '')
   if (author === null || SYSTEM.test(content)) {
     return { author: null, kind: 'system', text: clean(content) }
   }
@@ -64,10 +65,12 @@ function classify(body: string): Content {
     const mediaType = omitted
       ? (OMITTED_TYPES[omitted[1]?.toLowerCase() ?? ''] ?? 'other')
       : attachmentType(attached?.[1] ?? '')
-    const caption = clean(content.slice(0, placeholder.index)).trim()
+    // The edited label could also come before the placeholder.
+    const beforePlaceholder = content.slice(0, placeholder.index).trimEnd()
+    const caption = clean(beforePlaceholder.replace(EDITED, '')).trim()
     return { author, kind: 'media', text: caption, mediaType }
   }
-  return { author, kind: 'text', text: clean(content.replace(EDITED, '')) }
+  return { author, kind: 'text', text: clean(content) }
 }
 
 export const iosFormat: ExportFormat = {

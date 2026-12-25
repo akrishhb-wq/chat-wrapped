@@ -108,6 +108,11 @@ describe('parseAndroid messages', () => {
     expect(say('see you at 9 <This message was edited>').text).toBe('see you at 9')
   })
 
+  it('removes the edited label from a caption', () => {
+    const content = 'IMG-20261221-WA0001.jpg (file attached)\nthe view <This message was edited>'
+    expect(say(content)).toMatchObject({ kind: 'media', text: 'the view', mediaType: 'image' })
+  })
+
   it.each([
     ['<Media omitted>', 'other'],
     [`${LRM}IMG-20261221-WA0001.jpg (file attached)`, 'image'],
