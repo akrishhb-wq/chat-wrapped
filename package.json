@@ -15,6 +15,7 @@
     "samples": "node scripts/generate-sample-chats.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.0",
     "jszip": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
