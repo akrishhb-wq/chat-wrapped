@@ -1,0 +1,105 @@
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { expect, test, type Page } from '@playwright/test'
+import JSZip from 'jszip'
+
+const sample = fileURLToPath(new URL('../src/fixtures/sample-ios.txt', import.meta.url))
+
+const CARDS = [
+  '2026 in numbers',
+  'The yapper',
+  'Fastest replier',
+  'Ghost of the chat',
+  'Peak day',
+  'Night owl',
+  'Said the most',
+  'Your chat is',
+]
+
+async function openSample(page: Page) {
+  await page.goto('/')
+  await page.getByLabel('Choose your chat export').setInputFiles(sample)
+  await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
+}
+
+/** Decodes the image in the browser and measures how much of it is the background colour. */
+function inspect(page: Page, png: Buffer) {
+  return page.evaluate(async (base64) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${base64}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data } = context.getImageData(0, 0, image.width, image.height)
+    let background = 0
+    for (let at = 0; at < data.length; at += 4) {
+      if (data[at] === data[0] && data[at + 1] === data[1] && data[at + 2] === data[2]) background++
+    }
+    return {
+      width: image.width,
+      height: image.height,
+      corner: [...data.slice(0, 4)],
+      background: background / (data.length / 4),
+    }
+  }, png.toString('base64'))
+}
+
+test('opens a chat, steps through every card and saves one', async ({ page }) => {
+  await openSample(page)
+  for (const title of CARDS.slice(1)) {
+    await page.getByRole('button', { name: 'Next card' }).click()
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  }
+  await expect(page.getByRole('button', { name: 'Next card' })).toBeDisabled()
+
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save card' }).click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe('chat-wrapped-personality.png')
+  const image = await inspect(page, await readFile(await download.path()))
+  expect(image).toMatchObject({ width: 1080, height: 1920, corner: [0x7a, 0x1f, 0x3d, 255] })
+  // Mostly background, but with text on it.
+  expect(image.background).toBeGreaterThan(0.5)
+  expect(image.background).toBeLessThan(0.98)
+})
+
+test('saves every card in one zip, in story order', async ({ page }) => {
+  await openSample(page)
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save all' }).click()
+  const zip = await JSZip.loadAsync(await readFile(await (await downloading).path()))
+  expect(Object.keys(zip.files)).toEqual([
+    '1-chat-wrapped-numbers.png',
+    '2-chat-wrapped-yapper.png',
+    '3-chat-wrapped-fastest-replier.png',
+    '4-chat-wrapped-ghost.png',
+    '5-chat-wrapped-peak-day.png',
+    '6-chat-wrapped-night-owl.png',
+    '7-chat-wrapped-said-the-most.png',
+    '8-chat-wrapped-personality.png',
+  ])
+})
+
+test('changes the year', async ({ page }) => {
+  await openSample(page)
+  await page.getByLabel('Year').selectOption('All time')
+  await expect(page.getByRole('heading', { name: 'All time in numbers' })).toBeVisible()
+})
+
+test('says what is wrong with a file and lets you try again', async ({ page }) => {
+  await page.goto('/')
+  const input = page.getByLabel('Choose your chat export')
+  await input.setInputFiles({ name: 'cat.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert')).toContainText('This is not a chat export.')
+  await input.setInputFiles({
+    name: 'list.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('milk'),
+  })
+  await expect(page.getByRole('alert')).toContainText('We could not find a WhatsApp chat')
+  await input.setInputFiles(sample)
+  await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
+})
