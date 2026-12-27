@@ -2,7 +2,7 @@
 
 Story cards for your WhatsApp group chat, made entirely in your browser.
 
-> Early build. All [8 cards](docs/stats.md) work with a made-up example chat. You cannot open your own chat in the page yet. See the [roadmap](ROADMAP.md).
+> Early build. You can open a chat, step through the [8 cards](docs/stats.md) and save or share them as images. Search is next. See the [roadmap](ROADMAP.md).
 
 ## Privacy
 
@@ -27,6 +27,7 @@ npm run dev
 | Command             | What it does                   |
 | ------------------- | ------------------------------ |
 | `npm test`          | Runs the tests                 |
+| `npm run test:e2e`  | Tests the built page in Chrome |
 | `npm run lint`      | Checks the code                |
 | `npm run typecheck` | Checks the types               |
 | `npm run samples`   | Rebuilds the fake sample chats |
