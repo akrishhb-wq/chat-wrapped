@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { hideNames } from '../cards/hide-names.ts'
 import { pickCards } from '../cards/pick-cards.tsx'
-import type { WrappedStats } from '../stats/types.ts'
+import type { Period, WrappedStats } from '../stats/types.ts'
+import { ExportButtons } from './export-buttons.tsx'
 
 const SWIPE_DISTANCE = 40
-/** As big as fits a 9:16 card, with room for the progress bars and the controls. */
-const WIDTH = 'w-[min(100vw,calc((100svh-5.5rem)*9/16))]'
 
 interface StoryViewerProps {
   stats: WrappedStats
+  /** Anything the person should know about how their file was read. */
+  warnings: string[]
+  onPeriod: (period: Period) => void
   onClose: () => void
 }
 
 /** Shows one card at a time. Tap the sides, swipe, or use the arrow keys to move. */
-export function StoryViewer({ stats, onClose }: StoryViewerProps) {
+export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerProps) {
   const [index, setIndex] = useState(0)
   const [namesHidden, setNamesHidden] = useState(false)
   const cards = useMemo(
@@ -30,6 +32,8 @@ export function StoryViewer({ stats, onClose }: StoryViewerProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // The year menu uses the same keys.
+      if (event.target instanceof HTMLSelectElement) return
       if (event.key === 'ArrowRight') setIndex(Math.min(current + 1, last))
       else if (event.key === 'ArrowLeft') setIndex(Math.max(current - 1, 0))
       else if (event.key === 'Escape') onClose()
@@ -62,55 +66,83 @@ export function StoryViewer({ stats, onClose }: StoryViewerProps) {
   if (!card) return null
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center bg-ink text-paper">
-      <div aria-hidden className={`flex h-6 items-center gap-1 px-3 ${WIDTH}`}>
-        {cards.map(({ id }, position) => (
+    <main className="flex h-svh min-h-120 flex-col items-center bg-ink text-paper">
+      <div className="flex min-h-80 w-full flex-1 flex-col items-center justify-center [container-type:size]">
+        {/* As big as a 9:16 card can be here, with room for the progress bars above it. */}
+        <div className="w-[min(100cqw,(100cqh_-_1.5rem)*9/16)]">
+          <div aria-hidden className="flex h-6 items-center gap-1 px-3">
+            {cards.map(({ id }, position) => (
+              <div
+                key={id}
+                className={`h-1 flex-1 ${position <= current ? 'bg-paper' : 'bg-paper/35'}`}
+              />
+            ))}
+          </div>
           <div
-            key={id}
-            className={`h-1 flex-1 ${position <= current ? 'bg-paper' : 'bg-paper/35'}`}
-          />
-        ))}
-      </div>
-      <div
-        className={`relative ${WIDTH} touch-pan-y select-none`}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (swipeStart.current = null)}
-      >
-        <div aria-live="polite">
-          <p className="sr-only">
-            Card {current + 1} of {cards.length}
-          </p>
-          {card.element}
+            className="relative touch-pan-y select-none"
+            onPointerDown={onPointerDown}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => (swipeStart.current = null)}
+          >
+            <div aria-live="polite">
+              <p className="sr-only">
+                Card {current + 1} of {cards.length}
+              </p>
+              {card.element}
+            </div>
+            <button
+              type="button"
+              aria-label="Previous card"
+              disabled={current === 0}
+              className="absolute inset-y-0 left-0 w-1/3 -outline-offset-4"
+              onClick={() => tap(-1)}
+            />
+            <button
+              type="button"
+              aria-label="Next card"
+              disabled={current === last}
+              className="absolute inset-y-0 right-0 w-2/3 -outline-offset-4"
+              onClick={() => tap(1)}
+            />
+          </div>
         </div>
-        <button
-          type="button"
-          aria-label="Previous card"
-          disabled={current === 0}
-          className="absolute inset-y-0 left-0 w-1/3 -outline-offset-4"
-          onClick={() => tap(-1)}
-        />
-        <button
-          type="button"
-          aria-label="Next card"
-          disabled={current === last}
-          className="absolute inset-y-0 right-0 w-2/3 -outline-offset-4"
-          onClick={() => tap(1)}
-        />
       </div>
-      <div className="flex h-16 w-full max-w-sm items-center justify-between px-4">
-        <label className="flex min-h-11 items-center gap-2">
-          <input
-            type="checkbox"
-            className="size-5"
-            checked={namesHidden}
-            onChange={(event) => setNamesHidden(event.target.checked)}
-          />
-          Hide names
-        </label>
-        <button type="button" className="min-h-11 px-2 underline" onClick={onClose}>
-          Close
-        </button>
+      <div className="flex w-full max-w-sm flex-col gap-1 px-4 pt-2 pb-1">
+        <ExportButtons cards={cards} card={card} />
+        {warnings.map((warning) => (
+          <p key={warning} className="text-sm">
+            {warning}
+          </p>
+        ))}
+        <div className="flex items-center justify-between">
+          {stats.years.length > 1 && (
+            <select
+              aria-label="Year"
+              className="min-h-11 bg-ink"
+              value={stats.period}
+              onChange={({ target }) =>
+                onPeriod(target.value === 'all' ? 'all' : Number(target.value))
+              }
+            >
+              {stats.years.map((year) => (
+                <option key={year}>{year}</option>
+              ))}
+              <option value="all">All time</option>
+            </select>
+          )}
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={namesHidden}
+              onChange={(event) => setNamesHidden(event.target.checked)}
+            />
+            Hide names
+          </label>
+          <button type="button" className="min-h-11 px-2 underline" onClick={onClose}>
+            Close
+          </button>
+        </div>
       </div>
     </main>
   )
