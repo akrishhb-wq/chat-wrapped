@@ -50,6 +50,7 @@ describe('findEmojis', () => {
     ['rainbow 🏳️‍🌈', ['🏳️‍🌈']],
     ['number 1️⃣', ['1️⃣']],
     ['both hearts ❤️ \u2764', ['❤️', '❤️']],
+    ['mixed 2😂3️⃣b🎉 #️⃣', ['😂', '3️⃣', '🎉', '#️⃣']],
     ['plain 1 # * © ™ text', []],
   ])('reads %j', (text, emojis) => {
     expect(findEmojis(text)).toEqual(emojis)

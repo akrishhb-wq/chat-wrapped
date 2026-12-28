@@ -26,6 +26,8 @@ export function toTopWord(word: string): string | null {
 }
 
 const MAYBE_EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u
+// The only parts of a message that can hold an emoji. Keycaps such as 3️⃣ start with a plain character.
+const EMOJI_PARTS = /[\d#*]?[^\0-\x7f]+/gu
 const EMOJI = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[\d#*]\ufe0f?\u20e3)/u
 // Unicode counts these as emoji, but people type them as plain symbols.
 const PLAIN_SYMBOL = /^[©®™]$/
@@ -36,12 +38,14 @@ const graphemes = new Intl.Segmenter('en', { granularity: 'grapheme' })
 
 /** Every emoji in the text. Flags, families and skin tones each count as one. */
 export function findEmojis(text: string): string[] {
-  // Splitting into graphemes is slow, and most messages have no emoji.
+  // Splitting into graphemes is slow, so do as little of it as possible.
   if (!MAYBE_EMOJI.test(text)) return []
   const found: string[] = []
-  for (const { segment } of graphemes.segment(text)) {
-    if (!EMOJI.test(segment) || PLAIN_SYMBOL.test(segment)) continue
-    found.push(NEEDS_EMOJI_STYLE.test(segment) ? `${segment}\ufe0f` : segment)
+  for (const [part] of text.matchAll(EMOJI_PARTS)) {
+    for (const { segment } of graphemes.segment(part)) {
+      if (!EMOJI.test(segment) || PLAIN_SYMBOL.test(segment)) continue
+      found.push(NEEDS_EMOJI_STYLE.test(segment) ? `${segment}\ufe0f` : segment)
+    }
   }
   return found
 }
