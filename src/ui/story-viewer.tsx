@@ -124,6 +124,10 @@ export function StoryViewer({
       </div>
       <div className="flex w-full max-w-sm flex-col gap-1 px-4 pt-2 pb-1">
         <ExportButtons cards={cards} card={card} />
+        {/* Keeps its space when hidden, so the card does not change size. */}
+        <p className={`text-sm ${namesHidden ? 'invisible' : ''}`}>
+          Ask your group before you post their names.
+        </p>
         {warnings.map((warning) => (
           <p key={warning} className="text-sm">
             {warning}
