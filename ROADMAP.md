@@ -8,7 +8,7 @@ Target release: 30 December 2026.
 - [x] Stats for all 8 cards, in a Web Worker
 - [x] Card designs and story viewer
 - [x] PNG export, sharing and the upload flow
-- [ ] Search
+- [x] Search
 - [ ] Privacy page, strict content policy and a no-network test
 - [ ] v1.0.0
 
