@@ -9,7 +9,7 @@ Target release: 30 December 2026.
 - [x] Card designs and story viewer
 - [x] PNG export, sharing and the upload flow
 - [x] Search
-- [ ] Privacy page, strict content policy and a no-network test
+- [x] Privacy page, strict content policy and a no-network test
 - [ ] v1.0.0
 
 After release: Telegram exports, more card themes and on-device questions.

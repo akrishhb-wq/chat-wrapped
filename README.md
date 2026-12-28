@@ -2,11 +2,13 @@
 
 Story cards for your WhatsApp group chat, made entirely in your browser.
 
-> Early build. You can open a chat, step through the [8 cards](docs/stats.md) and save or share them as images. Search is next. See the [roadmap](ROADMAP.md).
+> Early build. You can open a chat, step through the [8 cards](docs/stats.md) and save or share them as images, and search for old messages. See the [roadmap](ROADMAP.md).
 
 ## Privacy
 
-There is no server, account or upload. The app is being built so that it makes no network requests once the page has loaded, and an automated test for that is on the roadmap.
+There is no server, account or upload. Once the page has loaded, opening a chat makes no network requests, and a [test](e2e/privacy.spec.ts) checks that on every push. A strict [content policy](vercel.json) also stops the page from sending anything to another site.
+
+To check it yourself, load the page, turn off your internet, then open your chat.
 
 ## Export a chat
 
