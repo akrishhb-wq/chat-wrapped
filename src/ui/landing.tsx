@@ -69,6 +69,9 @@ export function Landing({ state, problem, dragging, onFile, onExample }: Landing
         </dl>
         <p className="mt-3">Choose without media.</p>
       </details>
+      <a href="/privacy.html" className="self-start underline">
+        Privacy
+      </a>
     </main>
   )
 }

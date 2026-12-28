@@ -36,6 +36,7 @@ function pagePolicy(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), pagePolicy()],
+  build: { rolldownOptions: { input: [path('index.html'), path('privacy.html')] } },
   preview: { headers: siteHeaders },
   test: {
     environment: 'node',
