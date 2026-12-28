@@ -34,8 +34,41 @@ function pagePolicy(): Plugin {
   }
 }
 
+/**
+ * Tags that show a picture when someone shares a link. The picture needs a full
+ * address, so they are only added when the site's address is known. Vercel sets it.
+ */
+function linkPreview(): Plugin {
+  const { SITE_URL, VERCEL_PROJECT_PRODUCTION_URL: vercel } = process.env
+  const site = SITE_URL ?? (vercel && `https://${vercel}`)
+  return {
+    name: 'link-preview',
+    apply: 'build',
+    transformIndexHtml(_html, { path: page }) {
+      if (!site || page !== '/index.html') return []
+      const tags = {
+        'og:type': 'website',
+        'og:title': 'Chat Wrapped',
+        'og:description': 'Story cards for your group chat, made entirely in your browser.',
+        'og:url': new URL('/', site).href,
+        'og:image': new URL('/preview.png', site).href,
+        'og:image:width': '1200',
+        'og:image:height': '630',
+        'og:image:alt': 'Three story cards made from a fake group chat',
+      }
+      return [
+        ...Object.entries(tags).map(([property, content]) => ({
+          tag: 'meta',
+          attrs: { property, content },
+        })),
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+      ]
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pagePolicy()],
+  plugins: [react(), tailwindcss(), pagePolicy(), linkPreview()],
   build: { rolldownOptions: { input: [path('index.html'), path('privacy.html')] } },
   preview: { headers: siteHeaders },
   test: {
