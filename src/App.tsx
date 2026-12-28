@@ -10,7 +10,7 @@ export default function App() {
   const [period, setPeriod] = useState<Period>()
   const [problem, setProblem] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
-  const wrapped = useWrapped(file, period)
+  const { state: wrapped, search } = useWrapped(file, period)
 
   const open = useCallback((next: File | null) => {
     const found = next && checkFile(next)
@@ -54,7 +54,9 @@ export default function App() {
     return (
       <StoryViewer
         stats={wrapped.stats}
+        participants={wrapped.participants}
         warnings={wrapped.warnings}
+        search={search}
         onPeriod={setPeriod}
         onClose={close}
       />

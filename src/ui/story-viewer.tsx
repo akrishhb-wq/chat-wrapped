@@ -2,22 +2,35 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { hideNames } from '../cards/hide-names.ts'
 import { pickCards } from '../cards/pick-cards.tsx'
 import type { Period, WrappedStats } from '../stats/types.ts'
+import type { Search } from '../worker/use-wrapped.ts'
 import { ExportButtons } from './export-buttons.tsx'
+import { SearchDialog } from './search-dialog.tsx'
 
 const SWIPE_DISTANCE = 40
 
 interface StoryViewerProps {
   stats: WrappedStats
+  /** Everyone in the chat, whatever the year. */
+  participants: string[]
   /** Anything the person should know about how their file was read. */
   warnings: string[]
+  search: Search
   onPeriod: (period: Period) => void
   onClose: () => void
 }
 
 /** Shows one card at a time. Tap the sides, swipe, or use the arrow keys to move. */
-export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerProps) {
+export function StoryViewer({
+  stats,
+  participants,
+  warnings,
+  search,
+  onPeriod,
+  onClose,
+}: StoryViewerProps) {
   const [index, setIndex] = useState(0)
   const [namesHidden, setNamesHidden] = useState(false)
+  const [searching, setSearching] = useState(false)
   const cards = useMemo(
     () => pickCards(namesHidden ? hideNames(stats) : stats),
     [stats, namesHidden],
@@ -31,6 +44,8 @@ export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerP
   const move = (step: 1 | -1) => setIndex(Math.max(0, Math.min(current + step, last)))
 
   useEffect(() => {
+    // The search has its own keys.
+    if (searching) return
     const onKeyDown = (event: KeyboardEvent) => {
       // The year menu uses the same keys.
       if (event.target instanceof HTMLSelectElement) return
@@ -40,7 +55,7 @@ export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerP
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [current, last, onClose])
+  }, [current, last, onClose, searching])
 
   function onPointerDown(event: PointerEvent) {
     swipeStart.current = event.clientX
@@ -114,7 +129,7 @@ export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerP
             {warning}
           </p>
         ))}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 max-[22rem]:text-sm">
           {stats.years.length > 1 && (
             <select
               aria-label="Year"
@@ -139,11 +154,21 @@ export function StoryViewer({ stats, warnings, onPeriod, onClose }: StoryViewerP
             />
             Hide names
           </label>
-          <button type="button" className="min-h-11 px-2 underline" onClick={onClose}>
+          <button type="button" className="min-h-11 underline" onClick={() => setSearching(true)}>
+            Search
+          </button>
+          <button type="button" className="min-h-11 underline" onClick={onClose}>
             Close
           </button>
         </div>
       </div>
+      {searching && (
+        <SearchDialog
+          participants={participants}
+          search={search}
+          onClose={() => setSearching(false)}
+        />
+      )}
     </main>
   )
 }

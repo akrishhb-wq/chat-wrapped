@@ -103,3 +103,29 @@ test('says what is wrong with a file and lets you try again', async ({ page }) =
   await input.setInputFiles(sample)
   await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
 })
+
+test('searches the chat and goes back to the same card', async ({ page }) => {
+  await openSample(page)
+  await page.getByRole('button', { name: 'Next card' }).click()
+  await page.getByRole('button', { name: 'Search' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Search' })
+  await dialog.getByLabel('Search your chat').fill('who brought sunscreen?')
+  await expect(dialog.getByRole('status')).toHaveText(/^\d+ found$/)
+  await expect(dialog.locator('mark').first()).toHaveText('sunscreen')
+
+  await dialog.getByLabel('Person').selectOption('Maya')
+  await dialog.getByLabel('From').fill('2026-03-01')
+  await dialog.getByLabel('To').fill('2026-03-31')
+  await dialog.getByLabel('Search your chat').fill('')
+  await expect(dialog.getByRole('listitem').first()).toContainText('Mar 2026')
+  await expect(dialog.getByRole('listitem').first().locator('b')).toHaveText('Maya:')
+
+  await dialog.getByLabel('Search your chat').fill('xylophone')
+  await expect(dialog.getByRole('status')).toHaveText('Nothing found')
+
+  await page.keyboard.press('Escape')
+  // Chrome clears a search box on the first Escape.
+  if (await dialog.isVisible()) await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'The yapper' })).toBeVisible()
+})

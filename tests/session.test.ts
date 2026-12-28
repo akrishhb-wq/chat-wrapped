@@ -42,6 +42,32 @@ describe('worker session', () => {
     ])
   })
 
+  it('searches the open chat, whatever the period', async () => {
+    const { responses, handle } = openSession()
+    await handle({ type: 'search', id: 1, query: { text: 'sunscreen', limit: 1 } })
+    expect(responses).toEqual([])
+    await handle({ type: 'open', file: new Blob([sample]) })
+    await handle({ type: 'period', period: 2025 })
+    responses.length = 0
+    await handle({ type: 'search', id: 2, query: { text: 'sunscreen', limit: 1 } })
+    expect(responses).toMatchObject([
+      {
+        type: 'results',
+        id: 2,
+        results: { hits: [{ message: { text: 'did anyone bring sunscreen last time' } }] },
+      },
+    ])
+  })
+
+  it('forgets the last chat when another is opened', async () => {
+    const { responses, handle } = openSession()
+    await handle({ type: 'open', file: new Blob([sample]) })
+    await handle({ type: 'search', id: 1, query: { text: 'sunscreen', limit: 1 } })
+    await handle({ type: 'open', file: new Blob(['[1/3/2026, 9:00:00 AM] Ana: hello']) })
+    await handle({ type: 'search', id: 2, query: { text: 'sunscreen', limit: 1 } })
+    expect(responses.at(-1)).toMatchObject({ id: 2, results: { total: 0 } })
+  })
+
   it('explains when there is no chat in the file', async () => {
     const { responses, handle } = openSession()
     await handle({ type: 'open', file: new Blob(['a shopping list']) })
