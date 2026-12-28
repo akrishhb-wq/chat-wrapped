@@ -109,6 +109,10 @@ test('searches the chat and goes back to the same card', async ({ page }) => {
   await page.getByRole('button', { name: 'Next card' }).click()
   await page.getByRole('button', { name: 'Search' }).click()
   const dialog = page.getByRole('dialog', { name: 'Search' })
+  // iPhones zoom in on fields with smaller text.
+  for (const field of await dialog.locator('input, select').all()) {
+    await expect(field).toHaveCSS('font-size', '16px')
+  }
   await dialog.getByLabel('Search your chat').fill('who brought sunscreen?')
   await expect(dialog.getByRole('status')).toHaveText(/^\d+ found$/)
   await expect(dialog.locator('mark').first()).toHaveText('sunscreen')
@@ -127,5 +131,6 @@ test('searches the chat and goes back to the same card', async ({ page }) => {
   // Chrome clears a search box on the first Escape.
   if (await dialog.isVisible()) await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Search' })).toBeFocused()
   await expect(page.getByRole('heading', { name: 'The yapper' })).toBeVisible()
 })

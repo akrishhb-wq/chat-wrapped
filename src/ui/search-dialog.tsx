@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { formatCount } from '../cards/format.ts'
 import type { MediaType, Message } from '../parser/types.ts'
 import type { Range } from '../search/match.ts'
@@ -77,7 +77,8 @@ export function SearchDialog({ participants, search, onClose }: SearchDialogProp
   const [query, setQuery] = useState({ text: '', author: '', from: '', to: '', limit: PAGE })
   const [results, setResults] = useState<SearchResults | null>(null)
 
-  useEffect(() => {
+  // Closing it before it leaves the page puts the focus back on the Search button.
+  useLayoutEffect(() => {
     const element = dialog.current
     element?.showModal()
     return () => element?.close()
@@ -95,7 +96,8 @@ export function SearchDialog({ participants, search, onClose }: SearchDialogProp
 
   const change = (part: Partial<typeof query>) => setQuery({ ...query, limit: PAGE, ...part })
   const asked = query.text.trim() !== '' || query.author || query.from || query.to
-  const field = 'min-h-11 w-full min-w-0 border-2 border-paper bg-ink px-2 scheme-dark'
+  // iPhones zoom in on any field with text smaller than 16 pixels, hence text-base.
+  const field = 'min-h-11 w-full min-w-0 border-2 border-paper bg-ink px-2 text-base scheme-dark'
 
   return (
     <dialog

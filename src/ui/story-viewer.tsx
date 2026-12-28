@@ -137,7 +137,7 @@ export function StoryViewer({
           {stats.years.length > 1 && (
             <select
               aria-label="Year"
-              className="min-h-11 bg-ink"
+              className="min-h-11 bg-ink text-base"
               value={stats.period}
               onChange={({ target }) =>
                 onPeriod(target.value === 'all' ? 'all' : Number(target.value))
