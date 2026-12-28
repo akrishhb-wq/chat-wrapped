@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SearchQuery, SearchResults } from '../search/search.ts'
 import type { Period, WrappedStats } from '../stats/types.ts'
+import WrappedWorker from './wrapped.worker.ts?worker&inline'
 import { UNKNOWN_ERROR, type WorkerRequest, type WorkerResponse } from './session.ts'
 
 export type WrappedState =
@@ -48,7 +49,9 @@ export function useWrapped(
 
   useEffect(() => {
     if (!file) return
-    const worker = new Worker(new URL('./wrapped.worker.ts', import.meta.url), { type: 'module' })
+    // The worker is part of the page's own script, so starting it never makes a request. It also
+    // has to follow the page's content policy.
+    const worker = new WrappedWorker()
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const response = event.data
       if (response.type !== 'results') setResult({ file, state: toState(response) })
