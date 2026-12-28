@@ -134,3 +134,19 @@ test('searches the chat and goes back to the same card', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Search' })).toBeFocused()
   await expect(page.getByRole('heading', { name: 'The yapper' })).toBeVisible()
 })
+
+test('fits a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 })
+  await page.goto('/')
+  // These dates can be read two ways, which adds a warning under the card.
+  await page.getByLabel('Choose your chat export').setInputFiles({
+    name: 'chat.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('01/02/2025, 10:00 - Ana: hello\n01/02/2026, 10:00 - Ben: hello'),
+  })
+  const close = page.getByRole('button', { name: 'Close' })
+  await expect(close).toBeVisible()
+  const bottom = (element: Element) => element.getBoundingClientRect().bottom
+  const controls = await close.evaluate(bottom)
+  expect(await page.locator('main').evaluate(bottom)).toBeGreaterThanOrEqual(controls)
+})
