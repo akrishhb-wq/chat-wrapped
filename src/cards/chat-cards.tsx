@@ -1,4 +1,4 @@
-import type { Count, Personality, WrappedStats } from '../stats/types.ts'
+import type { Count, Period, Personality, WrappedStats } from '../stats/types.ts'
 import { formatCount, formatDay, formatHour, plural } from './format.ts'
 import { shorten } from './fit-text.ts'
 import { BigText, Rows, StoryCard } from './story-card.tsx'
@@ -35,11 +35,16 @@ export function NumbersCard({ period, totals }: Pick<WrappedStats, 'period' | 't
   )
 }
 
-export function PeakDayCard({ peakDay }: { peakDay: NonNullable<WrappedStats['peakDay']> }) {
+interface PeakDayCardProps {
+  period: Period
+  peakDay: NonNullable<WrappedStats['peakDay']>
+}
+
+export function PeakDayCard({ period, peakDay }: PeakDayCardProps) {
   return (
     <StoryCard title="Peak day" colours="bg-[#0e6b4f] text-paper">
       <div className="mt-90">
-        <BigText max={190}>{formatDay(peakDay.date)}</BigText>
+        <BigText max={190}>{formatDay(peakDay.date, period === 'all')}</BigText>
         <p className="type-64 mt-30 font-semibold">{plural(peakDay.messages, 'message')}</p>
       </div>
       <p className="type-52 mt-auto">Busiest around {formatHour(peakDay.peakHour)}</p>

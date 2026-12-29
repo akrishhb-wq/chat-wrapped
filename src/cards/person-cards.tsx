@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { MIN_REPLIES } from '../stats/limits.ts'
-import type { PersonStats, Winner } from '../stats/types.ts'
+import type { Period, PersonStats, Winner } from '../stats/types.ts'
 import { formatCount, formatDuration, formatRange, plural } from './format.ts'
 import { shorten } from './fit-text.ts'
 import { BigText, Rows, StoryCard } from './story-card.tsx'
@@ -97,7 +97,7 @@ export function FastestReplierCard({ winner, people }: PersonCardProps) {
 }
 
 /** The middle is left empty on purpose. */
-export function GhostCard({ winner, people }: PersonCardProps) {
+export function GhostCard({ period, winner, people }: PersonCardProps & { period: Period }) {
   const silence = find(people, winner)?.longestSilence
   if (!silence) return null
   return (
@@ -107,7 +107,7 @@ export function GhostCard({ winner, people }: PersonCardProps) {
       winner={winner}
       detail={`Silent for ${plural(silence.days, 'day')}`}
     >
-      <p className="type-52">{formatRange(silence.start, silence.end)}</p>
+      <p className="type-52">{formatRange(silence.start, silence.end, period === 'all')}</p>
     </PersonCard>
   )
 }

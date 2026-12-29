@@ -44,6 +44,13 @@ describe('cards', () => {
     expect(cards.personality).toContain('The planners')
   })
 
+  it('shows the year of a date when the cards cover all time', () => {
+    const text = readFileSync(new URL('../src/fixtures/sample-ios.txt', import.meta.url), 'utf8')
+    const cards = render(computeWrapped(parseText(text), 'all'))
+    expect(cards['peak-day']).toContain('Sunday 15 November 2026')
+    expect(cards.ghost).toContain('3 May 2026 to 24 June 2026')
+  })
+
   it('does not claim zero photos when Android hides the media types', () => {
     const { numbers } = render(sample('sample-android'))
     expect(numbers).toContain('Photos and other media')

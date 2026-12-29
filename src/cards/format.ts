@@ -6,6 +6,13 @@ const longDay = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
   timeZone: 'UTC',
 })
+const longDayAndYear = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 const dayAndMonth = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -23,13 +30,14 @@ export const formatCount = (value: number) => count.format(value)
 export const plural = (value: number, one: string, many = `${one}s`) =>
   `${formatCount(value)} ${value === 1 ? one : many}`
 
-/** For example "Saturday 14 March". */
-export const formatDay = (date: Date) => longDay.format(date).replace(',', '')
+/** For example "Saturday 14 March", or "Saturday 14 March 2026" with the year. */
+export const formatDay = (date: Date, withYear = false) =>
+  (withYear ? longDayAndYear : longDay).format(date).replace(',', '')
 
-/** For example "3 March to 26 March", with years when the two dates are in different ones. */
-export function formatRange(start: Date, end: Date): string {
+/** For example "3 March to 26 March". Two dates in different years always show them. */
+export function formatRange(start: Date, end: Date, withYear = false): string {
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear()
-  const format = sameYear ? dayAndMonth : dayMonthYear
+  const format = sameYear && !withYear ? dayAndMonth : dayMonthYear
   return `${format.format(start)} to ${format.format(end)}`
 }
 

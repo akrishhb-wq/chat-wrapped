@@ -23,8 +23,11 @@ export function pickCards(stats: WrappedStats): Card[] {
       id: 'fastest-replier',
       element: <FastestReplierCard winner={fastestReplier} people={people} />,
     },
-    ghost && { id: 'ghost', element: <GhostCard winner={ghost} people={people} /> },
-    peakDay && { id: 'peak-day', element: <PeakDayCard peakDay={peakDay} /> },
+    ghost && {
+      id: 'ghost',
+      element: <GhostCard period={stats.period} winner={ghost} people={people} />,
+    },
+    peakDay && { id: 'peak-day', element: <PeakDayCard period={stats.period} peakDay={peakDay} /> },
     nightOwl && { id: 'night-owl', element: <NightOwlCard winner={nightOwl} people={people} /> },
     (topEmojis.length > 0 || topWords.length > 0) && {
       id: 'said-the-most',
