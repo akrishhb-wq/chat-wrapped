@@ -46,8 +46,12 @@ export default function App() {
   }, [open])
 
   async function openExample() {
-    const { default: text } = await import('./fixtures/sample-ios.txt?raw')
-    open(new File([text], 'example.txt'))
+    try {
+      const { default: text } = await import('./fixtures/sample-ios.txt?raw')
+      open(new File([text], 'example.txt'))
+    } catch {
+      setProblem('We could not load the example. Check your internet and reload the page.')
+    }
   }
 
   if (wrapped.status === 'ready') {

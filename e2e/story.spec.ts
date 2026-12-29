@@ -117,6 +117,18 @@ test('says what is wrong with a file and lets you try again', async ({ page }) =
   await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
 })
 
+test('opens the example, or says why it cannot', async ({ page, context }) => {
+  await page.goto('/')
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'See an example' }).click()
+  await expect(page.getByRole('alert')).toContainText('We could not load the example.')
+
+  await context.setOffline(false)
+  await page.reload()
+  await page.getByRole('button', { name: 'See an example' }).click()
+  await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
+})
+
 test('searches the chat and goes back to the same card', async ({ page }) => {
   await openSample(page)
   await page.getByRole('button', { name: 'Next card' }).click()
