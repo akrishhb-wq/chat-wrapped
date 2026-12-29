@@ -25,12 +25,13 @@ const SYSTEM = new RegExp(
     '^\u200e(?:messages and calls are end-to-end encrypted',
     'messages to this (?:chat|group) are',
     '(?:missed )?(?:group )?(?:voice|video) call',
+    "you['’]re (?:now|no longer) an admin",
     '[^\\n]+ (?:created (?:this |the )?(?:group|community)',
     'added ',
     'removed ',
     'left$',
     'joined ',
-    'changed ',
+    'changed(?: |\\. )',
     'turned (?:on|off) ',
     'pinned a message',
     'reset this group',
@@ -50,10 +51,21 @@ const OMITTED_TYPES: Record<string, MediaType> = {
   document: 'document',
 }
 
+/*
+ * System lines start with the group's name, which can hold a colon of its own, as
+ * in "Trip: 2027: Maya added Jonah". The hidden mark shows where the name ends.
+ */
+const GROUP_NAME = /^[^\n]+?: (?=\u200e)/
+
 function classify(body: string): Content {
+  const afterGroupName = body.replace(GROUP_NAME, '')
+  if (SYSTEM.test(afterGroupName)) {
+    return { author: null, kind: 'system', text: clean(afterGroupName) }
+  }
+
   const { author, content: labelled } = splitAuthor(body)
   const content = labelled.replace(EDITED, '')
-  if (author === null || SYSTEM.test(content)) {
+  if (author === null) {
     return { author: null, kind: 'system', text: clean(content) }
   }
   if (DELETED.test(content)) return { author, kind: 'deleted', text: '' }

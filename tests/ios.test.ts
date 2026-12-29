@@ -164,8 +164,16 @@ describe('parseIos messages', () => {
     'Jonah left',
     'Maya changed the group name to "Trip: 2027"',
     'Missed voice call',
+    'Your security code with Maya changed. Tap to learn more.',
+    "You're now an admin",
+    'You’re no longer an admin',
   ])('reads "%s" as a system line', (text) => {
     expect(say(LRM + text)).toMatchObject({ author: null, kind: 'system', text })
+  })
+
+  it('does not take a group name with a colon for a person', () => {
+    const line = `[21/12/2026, 7:30:15 PM] Trip: 2027: ${LRM}Maya added Jonah`
+    expect(parseOne(line)).toMatchObject({ author: null, kind: 'system', text: 'Maya added Jonah' })
   })
 
   it('does not mistake typed text for WhatsApp text', () => {
@@ -174,6 +182,8 @@ describe('parseIos messages', () => {
       'This message was deleted.',
       'Jonah left',
       'Leo added 2',
+      "You're now an admin",
+      'Trip: 2027: Maya added Jonah',
     ]) {
       expect(say(text)).toMatchObject({ author: 'Maya', kind: 'text', text })
     }
