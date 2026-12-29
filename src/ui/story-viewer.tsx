@@ -82,6 +82,7 @@ export function StoryViewer({
 
   return (
     <main className="flex h-svh min-h-min flex-col items-center bg-ink text-paper">
+      <h1 className="sr-only">Your cards</h1>
       <div className="flex min-h-80 w-full flex-1 flex-col items-center justify-center [container-type:size]">
         {/* As big as a 9:16 card can be here, with room for the progress bars above it. */}
         <div className="w-[min(100cqw,(100cqh_-_1.5rem)*9/16)]">
