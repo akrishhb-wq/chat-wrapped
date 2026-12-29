@@ -1,4 +1,5 @@
 import type { MediaType, Message, ParsedChat } from '../parser/types.ts'
+import { MIN_REPLIES } from './limits.ts'
 import { countText, emptyCounts, pickPersonality } from './personality.ts'
 import { findEmojis, splitWords, stripUrls, toTopWord } from './text.ts'
 import type { Count, Period, PersonStats, Silence, Winner, WrappedStats } from './types.ts'
@@ -7,8 +8,6 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** After this long, a message starts a new conversation instead of replying. */
 const REPLY_LIMIT = 12 * HOUR
-/** One lucky quick answer should not make someone the fastest replier. */
-const MIN_REPLIES = 5
 const TOP_COUNT = 5
 
 interface PersonTally {

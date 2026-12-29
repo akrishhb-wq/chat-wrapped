@@ -63,6 +63,18 @@ describe('cards', () => {
     expect(pickCards(statsFor(''))).toEqual([])
   })
 
+  it('ranks only people with enough replies as fast repliers', () => {
+    const days = [20, 21, 22, 23, 24].flatMap((day) => [
+      `${day}/12/2026, 10:00 - Ana: hi`,
+      `${day}/12/2026, 10:05 - Ben: hi`,
+    ])
+    const card = render(statsFor([...days, '24/12/2026, 10:06 - Cat: hi'].join('\n')))[
+      'fastest-replier'
+    ]
+    expect(card).toContain('Ben')
+    expect(card).not.toContain('Cat')
+  })
+
   it('says when there was a tie', () => {
     const { yapper } = render(
       statsFor('01/03/2026, 10:00 - Ana: hi\n01/03/2026, 10:01 - Ben: hello to you'),

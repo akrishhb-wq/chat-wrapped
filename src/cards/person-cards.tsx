@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MIN_REPLIES } from '../stats/limits.ts'
 import type { PersonStats, Winner } from '../stats/types.ts'
 import { formatCount, formatDuration, formatRange, plural } from './format.ts'
 import { shorten } from './fit-text.ts'
@@ -80,7 +81,7 @@ export function YapperCard({ winner, people }: PersonCardProps) {
 
 export function FastestReplierCard({ winner, people }: PersonCardProps) {
   const ranked = people
-    .filter((person) => person.medianReplySeconds !== null)
+    .filter((person) => person.replies >= MIN_REPLIES)
     .toSorted((a, b) => (a.medianReplySeconds ?? 0) - (b.medianReplySeconds ?? 0))
   const time = (person: PersonStats | undefined) => formatDuration(person?.medianReplySeconds ?? 0)
   return (
