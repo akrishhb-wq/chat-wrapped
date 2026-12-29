@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Period } from './stats/types.ts'
 import { checkFile } from './ui/check-file.ts'
 import { Landing } from './ui/landing.tsx'
@@ -45,6 +45,16 @@ export default function App() {
     }
   }, [open])
 
+  // The button that was used is gone once the cards open or close, so move the focus to the new screen.
+  const screen = useRef<HTMLDivElement>(null)
+  const showingCards = wrapped.status === 'ready'
+  const wasShowingCards = useRef(showingCards)
+  useEffect(() => {
+    if (wasShowingCards.current === showingCards) return
+    wasShowingCards.current = showingCards
+    screen.current?.focus({ preventScroll: true })
+  }, [showingCards])
+
   async function openExample() {
     try {
       const { default: text } = await import('./fixtures/sample-ios.txt?raw')
@@ -54,25 +64,26 @@ export default function App() {
     }
   }
 
-  if (wrapped.status === 'ready') {
-    return (
-      <StoryViewer
-        stats={wrapped.stats}
-        participants={wrapped.participants}
-        warnings={wrapped.warnings}
-        search={search}
-        onPeriod={setPeriod}
-        onClose={close}
-      />
-    )
-  }
   return (
-    <Landing
-      state={wrapped}
-      problem={problem}
-      dragging={dragging}
-      onFile={open}
-      onExample={() => void openExample()}
-    />
+    <div ref={screen} tabIndex={-1} className="outline-none">
+      {wrapped.status === 'ready' ? (
+        <StoryViewer
+          stats={wrapped.stats}
+          participants={wrapped.participants}
+          warnings={wrapped.warnings}
+          search={search}
+          onPeriod={setPeriod}
+          onClose={close}
+        />
+      ) : (
+        <Landing
+          state={wrapped}
+          problem={problem}
+          dragging={dragging}
+          onFile={open}
+          onExample={() => void openExample()}
+        />
+      )}
+    </div>
   )
 }

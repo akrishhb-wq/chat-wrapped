@@ -129,6 +129,32 @@ test('opens the example, or says why it cannot', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
 })
 
+test('works with only a keyboard', async ({ page }) => {
+  await openSample(page)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Previous card' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  const next = page.getByRole('button', { name: 'Next card' })
+  for (const title of CARDS.slice(1)) {
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  }
+  await expect(next).toBeDisabled()
+  await expect(next).toBeFocused()
+
+  const save = page.getByRole('button', { name: 'Save card' })
+  await save.focus()
+  const downloading = page.waitForEvent('download')
+  await page.keyboard.press('Enter')
+  await downloading
+  await expect(save).toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { name: 'Chat Wrapped' })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Choose your chat export')).toBeFocused()
+})
+
 test('searches the chat and goes back to the same card', async ({ page }) => {
   await openSample(page)
   await page.getByRole('button', { name: 'Next card' }).click()

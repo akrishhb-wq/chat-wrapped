@@ -14,15 +14,19 @@ interface ExportButtonsProps {
 
 export function ExportButtons({ cards, card }: ExportButtonsProps) {
   const [busy, setBusy] = useState<Action | null>(null)
-  const [message, setMessage] = useState('')
+  // Remembers its card, because "Tap Share again" is wrong once another card is showing.
+  const [message, setMessage] = useState<{ card: Card; text: string } | null>(null)
 
   async function run(action: Action) {
+    if (busy !== null) return
     setBusy(action)
-    setMessage('')
+    setMessage(null)
     try {
       if (action === 'share') {
         const result = await shareImage(await cardImage(card))
-        if (result === 'tap-again') setMessage('Your card is ready. Tap Share again.')
+        if (result === 'tap-again') {
+          setMessage({ card, text: 'Your card is ready. Tap Share again.' })
+        }
       } else if (action === 'save') {
         download(await cardImage(card))
       } else {
@@ -32,7 +36,7 @@ export function ExportButtons({ cards, card }: ExportButtonsProps) {
         download(await zipImages(images))
       }
     } catch {
-      setMessage('We could not make the image. Please try again.')
+      setMessage({ card, text: 'We could not make the image. Please try again.' })
     } finally {
       setBusy(null)
     }
@@ -51,8 +55,9 @@ export function ExportButtons({ cards, card }: ExportButtonsProps) {
           <button
             key={action}
             type="button"
-            disabled={busy !== null}
-            className={`min-h-11 flex-1 border-2 border-paper font-semibold disabled:opacity-60 ${
+            // Unlike disabled, this keeps the keyboard's place.
+            aria-disabled={busy !== null}
+            className={`min-h-11 flex-1 border-2 border-paper font-semibold aria-disabled:opacity-60 ${
               position === 0 ? 'bg-paper text-ink' : ''
             }`}
             onClick={() => void run(action)}
@@ -62,7 +67,7 @@ export function ExportButtons({ cards, card }: ExportButtonsProps) {
         ))}
       </div>
       <p role="status" className="text-sm empty:hidden">
-        {message}
+        {message?.card === card && message.text}
       </p>
     </>
   )

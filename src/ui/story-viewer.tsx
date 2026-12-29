@@ -105,17 +105,18 @@ export function StoryViewer({
               </p>
               {card.element}
             </div>
+            {/* Not disabled at the ends, because that would lose the keyboard's place. */}
             <button
               type="button"
               aria-label="Previous card"
-              disabled={current === 0}
+              aria-disabled={current === 0}
               className="absolute inset-y-0 left-0 w-1/3 -outline-offset-4"
               onClick={() => tap(-1)}
             />
             <button
               type="button"
               aria-label="Next card"
-              disabled={current === last}
+              aria-disabled={current === last}
               className="absolute inset-y-0 right-0 w-2/3 -outline-offset-4"
               onClick={() => tap(1)}
             />
