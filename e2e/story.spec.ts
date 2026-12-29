@@ -83,6 +83,19 @@ test('saves every card in one zip, in story order', async ({ page }) => {
   ])
 })
 
+test('can save a card after a font failed to load', async ({ page }) => {
+  await page.route('**/*.woff2', (route) => route.abort())
+  await openSample(page)
+  await page.getByRole('button', { name: 'Save card' }).click()
+  await expect(page.getByText('We could not make the image.')).toBeVisible()
+
+  await page.unroute('**/*.woff2')
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save card' }).click()
+  await downloading
+  await expect(page.getByText('We could not make the image.')).toBeHidden()
+})
+
 test('changes the year', async ({ page }) => {
   await openSample(page)
   await page.getByLabel('Year').selectOption('All time')

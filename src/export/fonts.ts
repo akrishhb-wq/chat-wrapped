@@ -29,13 +29,13 @@ let fontCss: Promise<string> | undefined
 
 /**
  * An image cannot use the page's fonts, so they have to be written into it.
- * Called when the page opens, so saving a card never makes a request.
+ * Called when the page opens, so saving a card makes no request unless that failed.
  */
 export function loadFontCss(): Promise<string> {
   if (!fontCss) {
     fontCss = readFontCss()
-    // Whoever needs the fonts still sees the failure. This only keeps it out of the console.
-    fontCss.catch(() => {})
+    // Whoever needs the fonts still sees the failure, and the next call tries again.
+    fontCss.catch(() => (fontCss = undefined))
   }
   return fontCss
 }
