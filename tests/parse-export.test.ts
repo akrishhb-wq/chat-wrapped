@@ -102,6 +102,14 @@ describe('parseExport', () => {
     )
   })
 
+  it.each([IOS_LINE, ANDROID_LINE])('reads a very long blank message quickly: %s', (line) => {
+    const blank = '\n'.repeat(65_000)
+    const start = performance.now()
+    const { messages } = parseText(`${line}${blank}bye`)
+    expect(performance.now() - start).toBeLessThan(1000)
+    expect(messages[0]?.text).toBe(`hi${blank}bye`)
+  })
+
   it('does not throw on a file that is not a chat', async () => {
     const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 10, 13])
     expect((await parseExport(bytes.buffer)).messages).toEqual([])

@@ -16,7 +16,8 @@ import type { ParsedChat } from './types.ts'
  * "<Media omitted>" looks the same as the real thing. Matching the exact
  * wording and capitals keeps that rare.
  */
-const EDITED = /\s*<This message was edited>$/
+// The look-behind stops a long blank message being read again from every space in it.
+const EDITED = /(?<!\s)\s*<This message was edited>$/
 const OMITTED = /^<Media omitted>(?:\n|$)/
 const ATTACHED = /^([^\n]+\.\w+) \(file attached\)(?:\n|$)/
 const DELETED = /^(?:This message was deleted|You deleted this message)\.?$/
