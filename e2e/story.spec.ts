@@ -83,6 +83,74 @@ test('saves every card in one zip, in story order', async ({ page }) => {
   ])
 })
 
+test('opens a zipped Android export', async ({ page }) => {
+  const android = new URL('../src/fixtures/sample-android.txt', import.meta.url)
+  const zip = new JSZip()
+  zip.file('WhatsApp Chat with Sunday Hikers.txt', await readFile(android))
+  await page.goto('/')
+  await page.getByLabel('Choose your chat export').setInputFiles({
+    name: 'WhatsApp Chat with Sunday Hikers.zip',
+    mimeType: 'application/zip',
+    buffer: await zip.generateAsync({ type: 'nodebuffer' }),
+  })
+  await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
+  // This export does not say which media are photos.
+  await expect(page.getByText('Photos and other media')).toBeVisible()
+})
+
+test('hides the names on every card', async ({ page }) => {
+  await openSample(page)
+  await page.getByLabel('Hide names').check()
+  await expect(page.getByText('Ask your group before you post their names.')).toBeHidden()
+  for (const card of CARDS) {
+    await expect(page.getByRole('heading', { name: card })).toBeVisible()
+    await expect(page.locator('main')).not.toContainText(/Maya|Jonah|Priya|Tomas|Leo/)
+    await page.keyboard.press('ArrowRight')
+  }
+})
+
+test('swipes one card at a time', async ({ page }) => {
+  await openSample(page)
+  const next = (await page.getByRole('button', { name: 'Next card' }).boundingBox())!
+  const swipe = async (from: number, to: number) => {
+    const y = next.y + next.height / 2
+    await page.mouse.move(next.x + from, y)
+    await page.mouse.down()
+    await page.mouse.move(next.x + to, y)
+    await page.mouse.up()
+  }
+  await swipe(150, 50)
+  await expect(page.getByRole('heading', { name: CARDS[1] })).toBeVisible()
+  await swipe(50, 150)
+  await expect(page.getByRole('heading', { name: CARDS[0] })).toBeVisible()
+})
+
+test('shares the card, and asks for another tap if the phone needs one', async ({ page }) => {
+  // Stands in for the phone's share sheet, which refuses the first time.
+  await page.addInitScript(() => {
+    const shared: string[] = []
+    let refused = false
+    Object.assign(window, { shared })
+    navigator.canShare = () => true
+    navigator.share = async (data) => {
+      if (!refused) {
+        refused = true
+        throw new DOMException('Too late', 'NotAllowedError')
+      }
+      shared.push(...(data?.files ?? []).map((file) => `${file.name} ${file.type}`))
+    }
+  })
+  await openSample(page)
+  const share = page.getByRole('button', { name: 'Share', exact: true })
+  await share.click()
+  await expect(page.getByText('Your card is ready. Tap Share again.')).toBeVisible()
+  await share.click()
+  await expect(page.getByText('Your card is ready. Tap Share again.')).toBeHidden()
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared))
+    .toEqual(['chat-wrapped-numbers.png image/png'])
+})
+
 test('can save a card after a font failed to load', async ({ page }) => {
   await page.route('**/*.woff2', (route) => route.abort())
   await openSample(page)
