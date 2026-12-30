@@ -10,6 +10,6 @@ Target release: 30 December 2026.
 - [x] PNG export, sharing and the upload flow
 - [x] Search
 - [x] Privacy page, strict content policy and a no-network test
-- [ ] v1.0.0
+- [x] v1.0.0
 
 After release: Telegram exports, more card themes and on-device questions.
