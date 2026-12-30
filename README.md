@@ -6,7 +6,7 @@ Story cards for your WhatsApp group chat, made entirely in your browser.
 
 ![Three story cards made from a fake chat: the year in numbers, the yapper and the peak day](public/preview.png)
 
-> Early build. You can open a chat, step through the [8 cards](docs/stats.md) and save or share them as images, and search for old messages. See the [roadmap](ROADMAP.md).
+Open a chat, step through its [8 cards](docs/stats.md), then save or share them as images. You can hide names, and search for old messages. What comes next is in the [roadmap](ROADMAP.md).
 
 ## Privacy
 
@@ -57,4 +57,4 @@ Found an export it reads wrongly? Open an issue with a made-up line in the same 
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Not connected to WhatsApp or Spotify.
