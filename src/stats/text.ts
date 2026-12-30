@@ -1,6 +1,10 @@
 import { STOP_WORDS } from './stop-words.ts'
 
 const URL = /\b(?:https?:\/\/|www\.)\S+/gi
+// The look-behinds stop a long run of letters being read again from every position.
+const EMAIL = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu
+// Starts with a letter, so "@7pm" is still a time.
+const MENTION = /(?<![\p{L}\p{N}])@\p{L}[\p{L}\p{M}\p{N}_]*/gu
 
 // Letters and numbers, joined by apostrophes and hyphens ("don't", "end-to-end")
 // or by the punctuation inside a number ("8:30", "1,000").
@@ -10,6 +14,10 @@ const WORD =
 const MIN_WORD_LENGTH = 3
 
 export const stripUrls = (text: string) => text.replace(URL, ' ')
+
+/** Removes email addresses and "@Maya". They name people, who may not want to be on a card. */
+export const stripPeople = (text: string) =>
+  text.includes('@') ? text.replace(EMAIL, ' ').replace(MENTION, ' ') : text
 
 export function splitWords(text: string): string[] {
   return text.match(WORD) ?? []

@@ -1,7 +1,7 @@
 import type { MediaType, Message, ParsedChat } from '../parser/types.ts'
 import { MIN_REPLIES } from './limits.ts'
 import { countText, emptyCounts, pickPersonality } from './personality.ts'
-import { findEmojis, splitWords, stripUrls, toTopWord } from './text.ts'
+import { findEmojis, splitWords, stripPeople, stripUrls, toTopWord } from './text.ts'
 import type { Count, Period, PersonStats, Silence, Winner, WrappedStats } from './types.ts'
 
 const HOUR = 3_600_000
@@ -186,7 +186,7 @@ export function computeWrapped(chat: ParsedChat, period?: Period): WrappedStats 
 
     // Media has text when it was sent with a caption.
     if (text === '') continue
-    const content = stripUrls(text)
+    const content = stripPeople(stripUrls(text))
     const found = splitWords(content)
     person.words += found.length
     if (found.length > 0) person.texts++

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findEmojis, splitWords, stripUrls, toTopWord } from '../src/stats/text.ts'
+import { findEmojis, splitWords, stripPeople, stripUrls, toTopWord } from '../src/stats/text.ts'
 
 describe('splitWords', () => {
   it.each([
@@ -19,6 +19,24 @@ describe('stripUrls', () => {
   it('removes links but keeps the words around them', () => {
     const text = stripUrls('look https://example.com/a?b=c and www.example.com now')
     expect(splitWords(text)).toEqual(['look', 'and', 'now'])
+  })
+})
+
+describe('stripPeople', () => {
+  it.each([
+    ['ask @Jonah about it', ['ask', 'about', 'it']],
+    ['(@Zoë) hi', ['hi']],
+    ['write to maya.x+trip@mail.example.com today', ['write', 'to', 'today']],
+    ['dinner @7pm or @ home', ['dinner', '7pm', 'or', 'home']],
+    ['pizza@home', ['pizza', 'home']],
+  ])('reads %j', (text, words) => {
+    expect(splitWords(stripPeople(text))).toEqual(words)
+  })
+
+  it('stays fast on a very long word', () => {
+    const start = performance.now()
+    stripPeople(`${'a'.repeat(100_000)} @`)
+    expect(performance.now() - start).toBeLessThan(500)
   })
 })
 

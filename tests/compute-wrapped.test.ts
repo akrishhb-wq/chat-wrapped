@@ -271,6 +271,14 @@ describe('top emojis and words', () => {
     ])
   })
 
+  it('leaves out people who are mentioned but not in the chat', () => {
+    const { topWords, totals } = stats([
+      ['2026-03-01T10:00', 'Ana', '@Jonah pizza? or ask jonah@example.com'],
+    ])
+    expect(topWords.map(({ value }) => value)).toEqual(['pizza', 'ask'])
+    expect(totals.words).toBe(3)
+  })
+
   it('leaves out the names of people in the chat', () => {
     const { topWords } = stats([
       ['2026-03-01T10:00', 'Ana Lee', "ana @Lee Ana's pizza"],
